@@ -222,6 +222,11 @@ async function mark(value){
  window.argosReviews.set(h.i,rec.hits.map(x=>x.mark));window.dispatchEvent(new Event('visualVote'));refresh();select(current)
 }
 $('label').onchange=()=>mark('saved');$('keep').onclick=()=>mark('saved');$('reject').onclick=()=>mark('discarded');$('undo').onclick=()=>mark('pending')
+$('study6').onclick=async()=>{
+ const h=current;if(!h)return
+ const record=transient.get(h.i)||await read(h.i)
+ if(record?.images[h.time])window.dispatchEvent(new CustomEvent('studyHit',{detail:{h,src:record.images[h.time]}}))
+}
 $('original').onclick=()=>{
  let h=current;if(!h)return
  ids=[...new Set(visible.map(a=>a.i))];show(ids.indexOf(h.i))
