@@ -21,7 +21,7 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
-      - run: mkdir public && cp -R index.html app.js scan.css scan.js engine.js data simulador.html public/
+      - run: mkdir public && cp -R index.html app.js scan.css scan.js engine.js ai data simulador.html public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

@@ -1,3 +1,4 @@
+window.argosReviews=new Map();
 (()=>{
 const link=$('scanLink')
 link.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15M2 12H22"/><circle cx="12" cy="12" r="5"/></svg><span>Barrido</span>'
@@ -45,6 +46,7 @@ async function connect(){
  })
 }
 function record(i,rec){
+ if(rec.hits?.length)window.argosReviews.set(i,rec.hits.map(h=>h.mark))
  done.add(i);if(rec.error)fails.set(i,rec.error);else fails.delete(i)
  areas+=rec.regions||0;frames+=rec.frames||0
  for(let h of rec.hits||[])rows.push(h)
@@ -162,7 +164,7 @@ $('scope').onchange=metrics
 $('resetScan').onclick=async()=>{
  if(cfg&&!confirm('¿Borrar este barrido y sus revisiones? Exporta el CSV antes de continuar si deseas conservarlos.'))return
  if(db)await storage('readwrite',s=>s.clear())
- cfg=null;done.clear();fails.clear();rows=[];areas=frames=0;current=null;transient.clear();$('type').value='-1';$('reviewFilter').value='active';options();metrics();refresh();message()
+ window.argosReviews.clear();window.dispatchEvent(new Event('visualVote'));cfg=null;done.clear();fails.clear();rows=[];areas=frames=0;current=null;transient.clear();$('type').value='-1';$('reviewFilter').value='active';options();metrics();refresh();message()
 }
 function refresh(){
  let k=Number($('type').value),m=$('reviewFilter').value,cut=+$('threshold').value
@@ -217,7 +219,7 @@ async function mark(value){
  const rec=transient.get(h.i)||await read(h.i)
  h.mark=value;h.label=manual;Object.assign(rec.hits.find(a=>a.k===h.k&&a.time===h.time),{mark:value,label:h.label})
  if(transient.has(h.i))transient.set(h.i,rec);else await write(h.i,rec)
- refresh();select(current)
+ window.argosReviews.set(h.i,rec.hits.map(x=>x.mark));window.dispatchEvent(new Event('visualVote'));refresh();select(current)
 }
 $('label').onchange=()=>mark('saved');$('keep').onclick=()=>mark('saved');$('reject').onclick=()=>mark('discarded');$('undo').onclick=()=>mark('pending')
 $('original').onclick=()=>{
@@ -238,7 +240,7 @@ $('exportScan').onclick=()=>{
 async function init(){
  if(!await ready){state.textContent='No se pudo abrir el catálogo. Recarga para volver a intentar.';return}
  try{await connect()}catch{sessionOnly=true}
- options();metrics();refresh();message()
+ options();metrics();refresh();message();window.dispatchEvent(new Event('visualVote'))
 }
 init()
 })()

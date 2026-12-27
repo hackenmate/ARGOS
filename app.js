@@ -8,9 +8,10 @@ const grid=$('grid'),q=$('query'),view=$('view'),stage=$('stage'),get=async f=>{
 let cat,cache={},ids=[],folder=-1,at=0,end=0,media,scale=1,x=0,y=0,fav=new Set(),points=new Map(),dist=0,swipe
 try{fav=new Set(JSON.parse(localStorage.argos2||'[]'))}catch{}
 const ready=Promise.all([get('catalog'),get('cache').catch(()=>({}))]).then(([c,m])=>{cat=c;Object.assign(cache,m);return true}).catch(()=>false)
-function go(f){let h='#'+(f<0?f===-2?'favoritos':'inicio':'carpeta-'+f);if(location.hash!==h)history.pushState(null,'',h);$('sort').value='';route()}
+function go(f){let h='#'+(f===-4?'ia':f<0?f===-2?'favoritos':'inicio':'carpeta-'+f);if(location.hash!==h)history.pushState(null,'',h);$('sort').value='';route()}
 function route(){if(view.open)closeView();
- const scan=location.hash==='#barrido';$('lab').hidden=!scan;document.querySelector('main').hidden=scan;$('scanLink').classList.toggle('active',scan)
+ const ai=location.hash==='#ia';$('brain').hidden=!ai;$('aiTab').classList.toggle('active',ai);const scan=location.hash==='#barrido';$('lab').hidden=!scan;document.querySelector('main').hidden=scan;$('scanLink').classList.toggle('active',scan)
+ if(ai){folder=-4;document.querySelector('main').hidden=true;$('home').classList.remove('active');$('favs').classList.remove('active');scrollTo(0,0);window.dispatchEvent(new Event('openAIpanel'));return}
  if(scan){folder=-3;$('home').classList.remove('active');$('favs').classList.remove('active');scrollTo(0,0);return}
  let h=location.hash.slice(1);folder=h==='favoritos'?-2:/^carpeta-[0-8]$/.test(h)?+h.slice(-1):-1;q.value='';render();scrollTo(0,0)}
 $('logo').onclick=$('home').onclick=$('back').onclick=()=>go(-1);$('favs').onclick=()=>go(-2)
@@ -40,7 +41,7 @@ async function render(){
 }
 function rank(i){return i===10007?-3:covers.includes(i)?-2:cache[i]?-1:0}
 function picture(i){
- let im=new Image;im.alt='';im.loading='lazy';im.decoding='async';im.src=cache[i]||cat[i][4]
+ let im=new Image;im.alt='';im.loading='lazy';im.decoding='async';im.src=cache[i]||window.argosPreviews?.[i]||cat[i][4]
  im.onerror=()=>{im.onerror=()=>im.replaceWith('Vista no disponible');im.src=cat[i][4].replace('~thumb.','~small.').replace('~medium.','~thumb.')}
  return im
 }
@@ -71,7 +72,7 @@ function show(n){
  video.lastChild.onerror=()=>{if(media===video)$('caption').textContent='Video no disponible. Consulta la ficha original.'}
  stage.prepend(video)
  }else{
- let im=media=new Image;im.alt=a[1];im.draggable=false;im.src=cache[i]||a[4];stage.prepend(im);transform()
+ let im=media=new Image;im.alt=a[1];im.draggable=false;im.src=cache[i]||window.argosPreviews?.[i]||a[4];stage.prepend(im);transform()
  let hi=new Image;hi.onload=()=>{if(media===im&&hi.naturalWidth>im.naturalWidth)im.src=hi.src}
  hi.src=a[4].replace('~thumb.jpg','~large.jpg').replace('/thumb300y/','/screen/')
  im.onerror=()=>{im.onerror=null;if(media===im)im.src=a[4].replace('~thumb.jpg','~small.jpg')}
