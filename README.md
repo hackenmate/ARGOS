@@ -1,0 +1,36 @@
+# ARGOS · Archivo visual de astronomía
+
+[Ver la simulación en Pages](https://hackenmate.github.io/ARGOS/) · [Descargar ARGOS para Windows x64](https://github.com/hackenmate/ARGOS/raw/refs/heads/main/ARGOS_Windows.zip)
+
+![Vista previa con progreso simulado](ARGOS_panel.png)
+
+## Probar la interfaz
+
+Abre index.html directamente en el navegador o utiliza Pages cuando esté activo. Los controles de inicio, pausa y reinicio simulan el progreso sin acceder al disco ni transferir observaciones.
+
+## Descargar la colección real
+
+Extrae el ZIP y abre ARGOS.exe en Windows x64. Se abrirá un servidor de uso local en 127.0.0.1 con un puerto temporal. Indica una carpeta con varios GB libres y pulsa **Iniciar descarga**. Para continuar, vuelve a abrir el ejecutable con la misma carpeta. Usa **Salir de ARGOS** para finalizar. No ejecutes dos instancias sobre el mismo destino.
+
+El programa incluye 10 000 referencias a vistas previas JPG y 100 referencias de video. La disponibilidad de cada recurso depende de la fuente. Los archivos .part se reanudan cuando el servidor admite solicitudes de rango. Revisa errores.log y ARGOS_local.csv para consultar errores y archivos revisados en la sesión. datos.csv contiene el inventario histórico de partida. El estado Local de ese CSV se refiere al lote inicial de preparación, no al equipo del usuario.
+
+El binario no tiene firma digital. SHA-256 de ARGOS.exe
+
+    24aabf980895b906ceeac239421b9b112b5a123944b6020165c099bc6ecc51b0
+
+## Desarrollo
+
+Con Go 1.24.4, desde Bash en la raíz del repositorio
+
+    go test ./...
+    GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -H=windowsgui" -o ARGOS.exe .
+
+main.go incorpora panel.html y datos.csv. El simulador index.html es independiente. GitHub Actions publica únicamente index.html. Para la primera activación selecciona GitHub Actions en Settings → Pages y ejecuta el flujo Publicar interfaz de ARGOS.
+
+## Recopilador original
+
+ARGOS_Fase1 contiene las herramientas Python, las colas de reserva y las tres guías SKILL.md. Es opcional. Desde ese directorio usa Python 3.10+, Pillow, curl y ffprobe y ejecuta python continuar.py en una carpeta independiente de la versión Windows. El repositorio excluye la caché, el estado local y los medios descargados. Los archivos se obtienen directamente de los proveedores.
+
+## Procedencia
+
+[NASA Image and Video Library](https://images.nasa.gov/) y [ESA/Webb](https://esawebb.org/images/). Fondo del panel de Hubble, NASA. Consulta la ficha de cada recurso para verificar autoría, derechos y contexto. La clasificación temática es automática e incluye divulgación y material de misiones. Las vistas previas tienen resolución limitada. Esta versión no realiza análisis de anomalías.

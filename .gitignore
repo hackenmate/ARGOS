@@ -1,0 +1,7 @@
+*.part
+*.log
+__pycache__/
+*.db
+ARGOS_Fase1/cache/
+ARGOS_Fase1/*/*.jpg
+ARGOS_Fase1/*/*.mp4
