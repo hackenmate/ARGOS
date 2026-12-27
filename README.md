@@ -36,3 +36,16 @@ ARGOS_Fase1 contiene las herramientas Python, las colas de reserva y las tres gu
 ## Procedencia
 
 [NASA Image and Video Library](https://images.nasa.gov/) y [ESA/Webb](https://esawebb.org/images/). Fondo del panel de Hubble, NASA. Consulta la ficha de cada recurso para verificar autoría, derechos y contexto. La clasificación temática es automática e incluye divulgación y material de misiones. Las vistas previas tienen resolución limitada. Esta versión no realiza análisis de anomalías.
+
+## Fase 3 · [Barrido visual](https://hackenmate.github.io/ARGOS/#barrido)
+
+Abre Barrido y elige una colección o las nueve. Inicia el recorrido con la pestaña abierta. Los datos se solicitan bajo demanda. La cola alterna colecciones y prioriza vistas incluidas en el sitio. Una pausa espera el archivo activo. Si se cierra la pestaña, vuelve al mismo navegador y pulsa Reanudar. La base IndexedDB guarda el último barrido, los recortes, revisiones y errores en el dispositivo. Borrar los datos del sitio elimina esa información. Exporta el CSV antes de elegir Nuevo. No se requieren cuentas ni claves. No ejecutes barridos paralelos en varias pestañas.
+
+engine.js es un trabajador web. Busca regiones cuadradas solapadas por recursión, con factor 0,64 entre escalas y lado mínimo de 18 píxeles. Límites de análisis de 256, 384 o 640 px en el lado mayor, sin ampliar imágenes pequeñas. Utiliza la vista publicada y tres fotogramas por video (15 %, 50 % y 85 %). La disponibilidad depende de los servidores, los permisos CORS y el códec del navegador. El proceso consume red y almacenamiento local. Los fallos se cuentan aparte y se pueden reintentar.
+
+- Geometría compara contrastes a lo largo de plantillas circulares, cuadradas y triangulares en orientaciones fijas.
+- Color cuantifica en 512 intervalos RGB y busca concentraciones locales de tonos saturados poco comunes en la misma imagen.
+- Pareidolia compara simetría y contrastes de una disposición facial frontal. Es un detector heurístico de semejanzas.
+- Se conserva la coincidencia más alta por familia e imagen o fotograma con índice mínimo 40. El umbral del panel solo cambia la vista. Los valores no están calibrados como probabilidades. No permite concluir origen artificial ni novedad científica.
+
+El CSV incluye los candidatos de todos los filtros, coordenadas desde la esquina superior izquierda en la imagen de análisis y decisiones humanas. Las etiquetas manuales conservan la clasificación automática. Las capturas y preferencias no se sincronizan con Windows. Pruebas del motor con Node mediante node regression.cjs.
