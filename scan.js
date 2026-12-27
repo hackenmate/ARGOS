@@ -5,7 +5,28 @@ link.onclick=()=>{location.hash='barrido'}
 names.forEach((n,i)=>$('scope').add(new Option(n,i)))
 const state=$('status'),run=$('runScan'),rail=$('hits'),canvas=$('focus'),types=['Geometría','Color','Pareidolia']
 let db,worker,rows=[],visible=[],current=null,queue=[],cursor=0,done=new Set(),fails=new Map(),areas=0,frames=0,active=false,stopping=false,zoomed=false,version=0,busy=false
-let cfg,sessionOnly=false
+let cfg,sessionOnly=false,mode='all'
+const hints={
+ all:'Compara seis formas, tonos poco frecuentes y semejanzas faciales.',
+ geometry:'Compara contornos a distintas escalas y ángulos. Selecciona una forma para buscarla de manera independiente.',
+ color:'Elige un tono o escribe su código HEX. Cuanto mayor sea la tolerancia, más tonos cercanos se admiten.',
+ rare:'Localiza concentraciones de colores saturados poco frecuentes dentro de cada imagen.',
+ face:'Busca patrones de ojos, nariz y boca en cuatro orientaciones. La semejanza requiere revisión humana.'
+}
+function options(){
+ for(let b of document.querySelectorAll('#modes button')){
+  b.setAttribute('aria-pressed',String(b.dataset.mode===mode));b.disabled=!!cfg||active||busy
+ }
+ for(let k of ['shapeName','targetColor','hex','tol'])$(k).disabled=!!cfg||active||busy
+ $('colorOptions').hidden=mode!=='color';$('shapeOptions').hidden=mode!=='geometry'
+ $('hint').textContent=hints[mode]+(cfg?' Para cambiar el objetivo, pulsa Nuevo.':'')
+ $('tolVal').textContent=$('tol').value
+}
+for(let b of document.querySelectorAll('#modes button'))b.onclick=()=>{mode=b.dataset.mode;options()}
+$('targetColor').oninput=()=>$('hex').value=$('targetColor').value
+$('hex').oninput=()=>{if(/^#?[0-9a-f]{6}$/i.test($('hex').value))$('targetColor').value='#'+$('hex').value.slice(-6)}
+$('hex').onchange=()=>$('hex').value=$('targetColor').value
+$('tol').oninput=()=>$('tolVal').textContent=$('tol').value
 const storage=(op,fn)=>new Promise((ok,fail)=>{
  let t=db.transaction('scan',op),s=t.objectStore('scan'),result=fn(s)
  t.oncomplete=()=>ok(result?.result);t.onabort=()=>fail(t.error)
@@ -15,6 +36,7 @@ async function connect(){
  db=await new Promise((ok,fail)=>{let r=indexedDB.open('argos-visual-3',1);r.onupgradeneeded=()=>r.result.createObjectStore('scan');r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)})
  cfg=await read('config')
  if(!cfg)return
+ mode=cfg.mode||'all';$('shapeName').value=cfg.shapeName||'*';$('targetColor').value=$('hex').value=cfg.color||'#db916a';$('tol').value=cfg.tolerance??48
  $('scope').value=cfg.scope;$('depth').value=cfg.depth
  await new Promise((resolve,reject)=>{
  const t=db.transaction('scan'),rq=t.objectStore('scan').openCursor()
@@ -63,7 +85,7 @@ function detect(rgba,w,h,depth){
  if(!worker)worker=new Worker('engine.js')
  const abort=()=>{clearTimeout(t);worker.terminate();worker=null;fail(Error('Error del motor'))},t=setTimeout(abort,30000)
  worker.onmessage=e=>{clearTimeout(t);if(e.data.error)fail(Error(e.data.error));else ok(e.data)}
- worker.onerror=abort;worker.postMessage({rgba,w,h,depth},[rgba.buffer])
+ worker.onerror=abort;worker.postMessage({...cfg,rgba,w,h,depth},[rgba.buffer])
  })
 }
 async function examine(src,i,time){
@@ -115,8 +137,8 @@ async function commit(i,rec){
 async function startScan(retry=false){
  if(active||busy)return
  active=true;stopping=false
- if(!cfg){cfg={scope:$('scope').value,depth:$('depth').value};if(!sessionOnly)try{await write('config',cfg)}catch{sessionOnly=true}}
- queue=retry?[...fails.keys()]:order().filter(i=>!done.has(i));cursor=0;metrics()
+ if(!cfg){cfg={mode,shapeName:$('shapeName').value,color:$('targetColor').value,tolerance:+$('tol').value,scope:$('scope').value,depth:$('depth').value};if(!sessionOnly)try{await write('config',cfg)}catch{sessionOnly=true}}
+ queue=retry?[...fails.keys()]:order().filter(i=>!done.has(i));cursor=0;options();metrics()
  async function process(){
  while(!stopping&&cursor<queue.length){
  let i=queue[cursor++];state.textContent=names[group(i)]+' · '+cat[i][0]
@@ -140,7 +162,7 @@ $('scope').onchange=metrics
 $('resetScan').onclick=async()=>{
  if(cfg&&!confirm('¿Borrar este barrido y sus revisiones? Exporta el CSV antes de continuar si deseas conservarlos.'))return
  if(db)await storage('readwrite',s=>s.clear())
- cfg=null;done.clear();fails.clear();rows=[];areas=frames=0;current=null;transient.clear();metrics();refresh();message()
+ cfg=null;done.clear();fails.clear();rows=[];areas=frames=0;current=null;transient.clear();$('type').value='-1';$('reviewFilter').value='active';options();metrics();refresh();message()
 }
 function refresh(){
  let k=Number($('type').value),m=$('reviewFilter').value,cut=+$('threshold').value
@@ -216,7 +238,7 @@ $('exportScan').onclick=()=>{
 async function init(){
  if(!await ready){state.textContent='No se pudo abrir el catálogo. Recarga para volver a intentar.';return}
  try{await connect()}catch{sessionOnly=true}
- metrics();refresh();message()
+ options();metrics();refresh();message()
 }
 init()
 })()

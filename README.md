@@ -43,9 +43,17 @@ Abre Barrido y elige una colección o las nueve. Inicia el recorrido con la pest
 
 engine.js es un trabajador web. Busca regiones cuadradas solapadas por recursión, con factor 0,64 entre escalas y lado mínimo de 18 píxeles. Límites de análisis de 256, 384 o 640 px en el lado mayor, sin ampliar imágenes pequeñas. Utiliza la vista publicada y tres fotogramas por video (15 %, 50 % y 85 %). La disponibilidad depende de los servidores, los permisos CORS y el códec del navegador. El proceso consume red y almacenamiento local. Los fallos se cuentan aparte y se pueden reintentar.
 
-- Geometría compara contrastes a lo largo de plantillas circulares, cuadradas y triangulares en orientaciones fijas.
+- Geometría compara contrastes a lo largo de plantillas geométricas en varias orientaciones.
 - Color cuantifica en 512 intervalos RGB y busca concentraciones locales de tonos saturados poco comunes en la misma imagen.
-- Pareidolia compara simetría y contrastes de una disposición facial frontal. Es un detector heurístico de semejanzas.
+- Pareidolia compara simetría y contrastes de una disposición facial frontal en cuatro orientaciones. Es un detector heurístico de semejanzas.
 - Se conserva la coincidencia más alta por familia e imagen o fotograma con índice mínimo 40. El umbral del panel solo cambia la vista. Los valores no están calibrados como probabilidades. No permite concluir origen artificial ni novedad científica.
 
 El CSV incluye los candidatos de todos los filtros, coordenadas desde la esquina superior izquierda en la imagen de análisis y decisiones humanas. Las etiquetas manuales conservan la clasificación automática. Las capturas y preferencias no se sincronizan con Windows. Pruebas del motor con Node mediante node regression.cjs.
+
+## Fase 4 · Búsqueda dirigida
+
+Antes de iniciar, elige exploración general, geometría, color específico, color inusual o pareidolias. Los ajustes del objetivo se conservan al reanudar. Para cambiarlo exporta el CSV y pulsa Nuevo. No se recalculan los resultados históricos.
+
+Geometría admite círculos, cuadrados (Cuadrilátero), triángulos, rectángulos, elipses y hexágonos. Son plantillas de proporciones y ángulos discretos. El modo dirigido permite aislar una plantilla aunque otra tenga mayor puntuación. Pareidolias evalúa 0°, 90°, 180° y 270°.
+
+En Color específico, la tolerancia se expresa como distancia euclídea entre tripletas RGB de 8 bits. El índice se calcula redondeando 100 por la raíz cuadrada de la proporción de píxeles coincidentes en la ventana, con tope de 99. Un índice mínimo de 60 corresponde aproximadamente a un 36 % de cobertura. Para probarlo selecciona Marte, #ba9074, tolerancia 55 y profundidad normal.
