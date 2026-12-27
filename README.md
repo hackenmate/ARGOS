@@ -1,12 +1,14 @@
 # ARGOS · Archivo visual de astronomía
 
-[Ver la simulación en Pages](https://hackenmate.github.io/ARGOS/) · [Descargar ARGOS para Windows x64](https://github.com/hackenmate/ARGOS/raw/refs/heads/main/ARGOS_Windows.zip)
+[Abrir la galería en Pages](https://hackenmate.github.io/ARGOS/) · [Descargar ARGOS para Windows x64](https://github.com/hackenmate/ARGOS/raw/refs/heads/main/ARGOS_Windows.zip)
 
-![Vista previa con progreso simulado](ARGOS_panel.png)
+## Fase 2 · Galería web
 
-## Probar la interfaz
+Explora las nueve colecciones, busca por título original, identificador o fecha y marca favoritos en el navegador. El visor admite flechas, rueda, doble clic, arrastre, pellizco y las teclas +, −, 0 y Escape. Los videos usan los controles del navegador. En móvil toca los botones laterales para cambiar de video.
 
-Abre index.html directamente en el navegador o utiliza Pages cuando esté activo. Los controles de inicio, pausa y reinicio simulan el progreso sin acceder al disco ni transferir observaciones.
+El sitio utiliza data/catalog.json con 10 100 entradas. Cada fila contiene identificador, título, fecha de archivo, crédito, vista previa, ficha de origen y variantes MP4. La fecha de catálogo puede diferir de la captura. Los servidores de NASA y ESA/Webb entregan la mayor parte del contenido bajo demanda. Cuando hay una versión ampliada se solicita al abrir el visor. El zoom no añade resolución al original. Las portadas y una selección de vistas se incluyen en covers.json y cache.json. El video de muestra International Observe the Moon Night, NASA HQ, se incluye en MP4 y WebM para compatibilidad. Los créditos y enlaces se muestran en cada ficha.
+
+Para pruebas locales sirve la raíz por HTTP, por ejemplo con python -m http.server 8080. La demo de descargas anterior se conserva en simulador.html. El sitio y el recopilador para Windows funcionan por separado.
 
 ## Descargar la colección real
 
@@ -25,7 +27,7 @@ Con Go 1.24.4, desde Bash en la raíz del repositorio
     go test ./...
     GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -H=windowsgui" -o ARGOS.exe .
 
-main.go incorpora panel.html y datos.csv. El simulador index.html es independiente. GitHub Actions publica únicamente index.html. Para la primera activación selecciona GitHub Actions en Settings → Pages y ejecuta el flujo Publicar interfaz de ARGOS.
+main.go incorpora panel.html y datos.csv. La galería es independiente. GitHub Actions publica index.html, app.js, simulador.html y data/. Para la primera activación selecciona GitHub Actions en Settings → Pages y ejecuta el flujo Publicar interfaz de ARGOS.
 
 ## Recopilador original
 

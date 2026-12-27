@@ -21,7 +21,7 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
-      - run: mkdir public && cp index.html public/
+      - run: mkdir public && cp -R index.html app.js data simulador.html public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
