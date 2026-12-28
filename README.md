@@ -79,3 +79,13 @@ El visor permite enviar una imagen con Analizar. Desde Barrido, Laboratorio carg
 - Los expedientes locales en IndexedDB conservan las vistas analizadas de hasta 512 px con y sin marcas, identificadores y fuentes, notas, estado, recuadros y máscara por tramos cuando corresponde. La referencia de coordenadas es A en segmentación y B en fragmentos o cambios. El centroide geográfico se aproxima a partir de la extensión conocida del ejemplo. Para otras imágenes se pueden aportar coordenadas manuales con fuente. Exporta JSON antes de borrar los datos locales. La exportación incluye archivos locales reducidos y las notas que escribas.
 
 Pruebas del laboratorio con Node mediante node lab-tests.cjs.
+
+### Fase 7 · Atlas planetario
+
+Abre `#atlas`. Busca por grados decimales, con norte y este positivos. El zoom amplía un mosaico fijo. La Tierra usa Blue Marble de NASA GIBS. Los mosaicos de NASA Trek son Mars Viking MDIM21 y LRO WAC v02, nivel 1. El marcador dorado recupera el par incluido.
+
+- Tierra · Mar de Aral, MODIS Terra. Para otros puntos se solicita una ventana de 2° a NASA GIBS y se envían coordenadas y fechas. Depende de conexión y cobertura.
+- Marte · [PIA12219](https://science.nasa.gov/photojournal/twelve-meter-wide-crater-excavates-ice-on-mars/), dos recortes de HiRISE.
+- Luna · [LROC](https://lroc.im-ldi.com/images/770), recortes de M183689789L y M1129645568L, NASA/GSFC/Arizona State University. Coordenadas del destello.
+
+El detector compara píxeles de los encuadres suministrados con umbral RGB 40 y agrupa regiones. No corrige desplazamientos, iluminación, nubosidad ni perspectiva. La posición planetaria identifica el sitio. Solo el recorte terrestre permite estimar coordenadas por región. Revisa las señales en Laboratorio antes de guardar un expediente.

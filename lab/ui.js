@@ -52,6 +52,11 @@ async function load(slot,promise){
 }
 async function init(){if(A||loading)return;await load('both',Promise.all([aral('2004-08-18'),aral('2025-08-23')]))}
 window.addEventListener('laboratorio',init)
+window.addEventListener('atlasCompare',({detail})=>{
+ range.time=40
+ load('both',Promise.all(detail.map(v=>asset(v.meta,v.src))))
+ go(-5)
+})
 $('tab6').onclick=()=>go(-5)
 $('example6').onclick=()=>load('both',Promise.all([aral('2004-08-18'),aral('2025-08-23')]))
 async function inspectAsset(promise,hit,i){
@@ -139,7 +144,7 @@ function compute(){
  draw()
  if(mode==='time'){
  if(A.w!==B.w||A.h!==B.h){$('stats6').textContent='Cuadrículas distintas';$('heading6').textContent='Se requiere la misma cuadrícula';msg.textContent='Selecciona dos tomas alineadas de las mismas dimensiones o vuelve al ejemplo del mar de Aral.';return}
- if(!(A.meta.bounds&&B.meta.bounds)&&!confirmed){
+ if(!(A.meta.bounds&&B.meta.bounds&&String(A.meta.bounds)===String(B.meta.bounds)||A.meta.pairCode&&A.meta.pairCode===B.meta.pairCode)&&!confirmed){
  $('heading6').textContent='Verifica la alineación';$('stats6').textContent='En espera';msg.textContent='Confirma que A y B muestran la misma zona y encuadre. Las fechas de archivo no garantizan el orden temporal. '
  action('Confirmar encuadre y comparar',()=>{confirmed=true;compute()},msg);return}
  }
@@ -188,7 +193,7 @@ function choose(i){
  idx=i;let r=result.items[i],a=mode==='seg'?A:B,g=geo(a,r)
  $('heading6').textContent=(mode==='match'?'Parecido '+r.score.toFixed(1)+'/100':(mode==='time'?'Cambio ':'Región ')+(i+1)+' · '+num(r.n)+' px')
  $('position6').textContent='Centro X '+Math.round(r.cx)+' · Y '+Math.round(r.cy)+' · '+r.w+' × '+r.h+' px en '+(a===A?'A':'B')
- $('location6').textContent=g?(a===A?'A · ':'B · ')+'Lat. '+g.lat+' · Lon. '+g.lon+' (aprox.)':'Sin referencia geográfica'
+ $('location6').textContent=g?(a===A?'A · ':'B · ')+'Lat. '+g.lat+' · Lon. '+g.lon+' (aprox.)':a.meta.site||'Sin referencia geográfica'
  $('record6').disabled=!$('overlay6').checked||loading;$('toMatch').hidden=mode!=='seg'
  Array.from(strip.children).forEach((b,j)=>b.classList.toggle('chosen',i===j));strip.scrollLeft=strip.children[i].offsetLeft-strip.firstChild.offsetLeft-strip.clientWidth/2+55
  draw()
