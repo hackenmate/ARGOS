@@ -8,7 +8,7 @@ from PIL import Image
 
 OUT=Path('observations')
 NOW=datetime.now(timezone.utc)
-NAMES={'goes':'Tierra · GOES-19 GeoColor','viirs':'Tierra · NOAA-20 VIIRS','0171':'Sol · SDO AIA 171 Å','0304':'Sol · SDO AIA 304 Å'}
+NAMES={'goes':'Tierra · GOES-19 GeoColor','viirs':'Tierra · NOAA-20 VIIRS','171':'Sol · GOES-19 SUVI 171 Å','304':'Sol · GOES-19 SUVI 304 Å'}
 
 def fetch(url):
     return subprocess.check_output(['curl','--proto','=https','-fsSL','--max-time','35','--retry','1','--max-filesize','12000000',url])
@@ -25,17 +25,18 @@ def candidates(key):
         for f in files[::36][:4]:
             yield datetime.strptime(f[:11],'%Y%j%H%M').isoformat()+'Z',base+f
     else:
-        for day in (NOW,NOW-timedelta(days=1)):
-            base='https://sdo.gsfc.nasa.gov/assets/img/browse/'+day.strftime('%Y/%m/%d/')
-            try: files=sorted(set(re.findall(r'\d{8}_\d{6}_1024_'+key+r'\.jpg',fetch(base).decode())),reverse=True)
-            except Exception: continue
-            for f in files:
-                yield datetime.strptime(f[:15],'%Y%m%d_%H%M%S').isoformat()+'Z',base+f
+        base='https://services.swpc.noaa.gov'
+        feed=json.loads(fetch(base+'/products/animations/suvi-primary-'+key+'.json'))
+        for item in reversed(feed):
+            url=item['url']
+            match=re.fullmatch(r'/images/animations/suvi/primary/'+key+'/or_suvi-l2-ci'+key+r'_g19_s(\d{8}T\d{6})Z_e\d{8}T\d{6}Z_v[0-9-]+\.png',url)
+            if match:
+                yield datetime.strptime(match[1],'%Y%m%dT%H%M%S').isoformat()+'Z',base+url
 
 def validate(raw,key):
     with Image.open(io.BytesIO(raw)) as im:
-        expected={'goes':(1808,1808),'viirs':(2048,1024)}.get(key,(1024,1024))
-        if im.format!='JPEG' or im.size!=expected: raise ValueError('formato')
+        expected={'goes':(1808,1808),'viirs':(2048,1024)}.get(key,(1280,1280))
+        if im.format!=('PNG' if key.isdigit() else 'JPEG') or im.size!=expected: raise ValueError('formato')
         a=np.asarray(im.convert('L').resize((256,128)))
         if a.std()<5 or (a>12).mean()<.25: raise ValueError('cobertura')
 
@@ -63,7 +64,8 @@ def collect(key,old):
     checked=False
     try:
         first=None
-        for date,url in candidates(key):
+        for index,(date,url) in enumerate(candidates(key)):
+            if index>=220: break
             stamp=datetime.fromisoformat(date.replace('Z','+00:00')).replace(tzinfo=timezone.utc)
             if first and (first-stamp).total_seconds()<5*3600: continue
             if date in seen:
@@ -78,7 +80,7 @@ def collect(key,old):
                 if digest in hashes:
                     checked=True
                     break
-                file=key+'-'+digest[:20]+'.jpg'
+                file=key+'-'+digest[:20]+('.png' if key.isdigit() else '.jpg')
                 (OUT/file).write_bytes(raw)
                 items.append(dict(date=date,source=url,file=file,hash=digest))
                 hashes.add(digest)
@@ -88,6 +90,7 @@ def collect(key,old):
                 if len(items)>=2: break
             except Exception as exc:
                 print(key,date,type(exc).__name__,flush=True)
+                if key.isdigit() and index<2: continue
                 if key!='viirs': break
     except Exception as exc:
         print(key,type(exc).__name__,flush=True)
@@ -108,6 +111,6 @@ def main():
     path.with_suffix('.tmp').write_text(json.dumps(payload,ensure_ascii=False))
     path.with_suffix('.tmp').replace(path)
     keep={r['file'] for s in series for r in s['items']}
-    for f in OUT.glob('*.jpg'):
+    for f in [*OUT.glob('*.jpg'),*OUT.glob('*.png')]:
         if f.name not in keep: f.unlink()
 if __name__=='__main__': main()
