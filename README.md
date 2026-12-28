@@ -100,3 +100,12 @@ Abre `?modo=auto#atlas` o activa Exploración autónoma desde Atlas. Se ejecutan
 - Escala relativa por mapa saturada alrededor del percentil 95. La trama diagonal indica cobertura insuficiente. Cada celda puede inspeccionarse. La banda muestra hasta 16 prioridades. Los scores no son probabilidades de descubrimiento.
 
 Ejecuta `node atlas-tests.cjs` para probar el motor.
+
+### Fase 9 · Observatorio
+
+Abre `#observatorio` o entra por Atlas → Observatorio. El flujo de Pages ejecuta la recopilación en cada publicación, manualmente y cada seis horas (03:19, 09:19, 15:19 y 21:19 UTC). El horario es aproximado y depende de GitHub Actions. No requiere un navegador activo.
+
+- [NOAA GOES-19 GeoColor](https://cdn.star.nesdis.noaa.gov/GOES19/ABI/FD/GEOCOLOR/), NASA GIBS VIIRS NOAA-20 diario y [NASA SDO AIA](https://sdo.gsfc.nasa.gov/assets/img/browse/) 171 y 304 Å. Se elige la captura disponible más reciente por serie. Al iniciar se intenta recuperar un par.
+- Validación de dimensiones, formato, contraste y cobertura. Deduplicación por fecha y SHA-256. Se publican hasta 12 JPEG por serie, sus enlaces de origen y el informe observations/latest.json. El historial se restaura con Actions Cache. Si se pierde la caché se reconstruyen pares recientes. No es un archivo permanente.
+- El servidor compara los dos últimos cuadros por serie a 512 px de ancho, con diferencia RGB RMS superior a 40 sobre el disco interior o los píxeles con señal de VIIRS. Las celdas de 32 px con menos de la mitad de datos válidos se omiten. El laboratorio permite una segunda revisión con su propio suavizado y máscara. Los cambios de brillo, perspectiva, nubes y rotación no equivalen a anomalías confirmadas.
+- Prueba local con Python 3.12, Pillow y NumPy. Ejecuta `python monitor/test_collect.py` y `python monitor/collect.py`. Para servir la vista local copia monitor/ui.js y monitor/style.css al directorio raíz como hace Pages.

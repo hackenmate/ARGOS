@@ -67,8 +67,8 @@
 </section>
 <dialog id="box6"><div id="inside6"><div class="labTop"><h2 id="dialogTitle"></h2><button id="close6" aria-label="Cerrar">✕</button></div><div id="body6"></div></div></dialog>
 <link rel=stylesheet href="atlas/style.css"><section id=atlasPanel hidden>
-<div class=a7row><div><small>ARGOS　 /　 08</small><h1>Atlas planetario</h1></div><div id=world7><button>Tierra</button><button>Marte</button><button>Luna</button></div></div>
-<div id=mode8><button class=chosen id=manual8>Punto individual</button><button id=auto8>Exploración autónoma</button></div>
+<div class=a7row><div><small>ARGOS　 /　 09</small><h1>Atlas planetario</h1></div><div id=world7><button>Tierra</button><button>Marte</button><button>Luna</button></div></div>
+<div id=mode8><button id=open9>Observatorio</button><button class=chosen id=manual8>Punto individual</button><button id=auto8>Exploración autónoma</button></div>
 <div id=grid8 hidden>
 <div class=a7grid><div>
 <div id=scope8><button id=global8>Planeta completo</button><button id=local8>Sitio histórico</button></div>
@@ -83,4 +83,16 @@
 <p id=credit7></p>Arrastra para explorar o pulsa un punto para consultar su cobertura. Longitud oeste negativa.</div>
 <aside><small>COMPARACIÓN TEMPORAL</small><h2 id=site7></h2><div id=dates7><input aria-label="Fecha inicial" type=date id=start7><input aria-label="Fecha final" type=date id=end7></div>
 <div id=views7></div><p role=status id=status7></p><button id=review7 disabled>Revisar en laboratorio →</button><button id=reset7></button>
-<p>Las nubes, las sombras y los desplazamientos de cámara pueden producir falsas alertas.</p><a id=source7 target=_blank rel=noopener></a></aside></div></section><footer><span>ARGOS　/　Archivo espacial · Fase 8</span><div><a href="https://images.nasa.gov/" target=_blank>NASA</a><a href="https://esawebb.org/images/" target=_blank>ESA/Webb</a><a href="https://github.com/hackenmate/ARGOS" target=_blank>GitHub ↗</a></div></footer><script src="app.js"></script><script src="scan.js"></script><script src="ai/ui.js"></script><script src="lab/ui.js"></script><script src="atlas/survey.js"></script><script src="atlas/ui.js"></script></html>
+<p>Las nubes, las sombras y los desplazamientos de cámara pueden producir falsas alertas.</p><a id=source7 target=_blank rel=noopener></a></aside></div></section><link rel=stylesheet href="style.css"><section hidden id=watch9>
+<div class=bar9><button id=back9>← Atlas</button><a href="https://github.com/hackenmate/ARGOS/actions/workflows/pages.yml" target=_blank rel=noopener>GitHub Actions ↗</a></div>
+<small>ARGOS　 /　 09</small><h1>Observatorio</h1>
+<div class=bar9><span id=time9 role=status>Cargando observaciones…</span><button id=refresh9>Actualizar vista</button></div>
+<div id=streams9></div>
+<div id=scene9 hidden><div><div class=bar9><h2 id=name9></h2><label><input type=checkbox id=show9 checked> Mapa de cambios</label></div>
+<div id=image9><img id=photo9 alt="Observación seleccionada"><canvas id=mask9></canvas></div>
+<div id=strip9></div></div>
+<aside><small>ÚLTIMO PAR PROCESADO</small><h2 id=value9></h2><p id=pair9></p>
+<button id=lab9>Comparar en laboratorio →</button>
+<p>El color naranja señala las celdas con mayor proporción de cambios. La rotación, las nubes y la iluminación pueden explicar las diferencias. El laboratorio suaviza y compara el cuadro completo. Aquí se excluyen los bordes del disco o el fondo oscuro.</p>
+<hr><small>CAPTURA SELECCIONADA</small><p id=stamp9></p><a id=original9 target=_blank rel=noopener>Abrir fuente original ↗</a>
+<p>Recopilación programada cada 6 horas. Se conservan hasta 12 capturas por serie. Las fechas de los productos diarios se muestran en UTC.</p></aside></div></section><footer><span>ARGOS　/　Archivo espacial · Fase 9</span><div><a href="https://images.nasa.gov/" target=_blank>NASA</a><a href="https://esawebb.org/images/" target=_blank>ESA/Webb</a><a href="https://github.com/hackenmate/ARGOS" target=_blank>GitHub ↗</a></div></footer><script src="app.js"></script><script src="scan.js"></script><script src="ai/ui.js"></script><script src="lab/ui.js"></script><script src="atlas/survey.js"></script><script src="atlas/ui.js"></script><script src="ui.js"></script></html>
