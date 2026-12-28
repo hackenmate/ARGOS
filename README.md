@@ -89,3 +89,14 @@ Abre `#atlas`. Busca por grados decimales, con norte y este positivos. El zoom a
 - Luna · [LROC](https://lroc.im-ldi.com/images/770), recortes de M183689789L y M1129645568L, NASA/GSFC/Arizona State University. Coordenadas del destello.
 
 El detector compara píxeles de los encuadres suministrados con umbral RGB 40 y agrupa regiones. No corrige desplazamientos, iluminación, nubosidad ni perspectiva. La posición planetaria identifica el sitio. Solo el recorte terrestre permite estimar coordenadas por región. Revisa las señales en Laboratorio antes de guardar un expediente.
+
+### Fase 8 · Exploración autónoma
+
+Abre `?modo=auto#atlas` o activa Exploración autónoma desde Atlas. Se ejecutan seis barridos en el navegador mientras la página esté abierta sobre las imágenes incluidas, sin descargar el archivo completo. No hay rastreo periódico externo.
+
+- Tierra global, 32 × 16. NASA GIBS WMS EPSG:4326, MODIS_Terra_CorrectedReflectance_TrueColor, 4096 × 2048. Se comparan 2004-08-18 con 2025-08-23 y 2004-08-22 con 2025-08-27. Se exige diferencia RMS superior a 40 tras promediar cinco píxeles, con producto escalar positivo entre ambos vectores de cambio. Se omiten centros RGB de suma menor que 42 o mínimo mayor que 165, y bordes horizontales de franjas negras. Mínimo exploratorio de 20 % de píxeles comunes. La puntuación es el porcentaje que cumple ambos criterios sobre los válidos. La revisión individual de cada par usa el detector estándar sin filtro. Las nubes pueden dominar.
+- Marte y Luna globales, 32 × 16. Desviación absoluta de la textura media (laplaciano del canal verde dividido entre cuatro) frente a la mediana del vecindario 5 × 5. Una sola época por mapa.
+- Tres sitios históricos, 8 × 8 por par. Se comparan los recortes de la fase 7. En la Luna y Marte se conserva la ubicación del sitio, no una estimación por píxel.
+- Escala relativa por mapa saturada alrededor del percentil 95. La trama diagonal indica cobertura insuficiente. Cada celda puede inspeccionarse. La banda muestra hasta 16 prioridades. Los scores no son probabilidades de descubrimiento.
+
+Ejecuta `node atlas-tests.cjs` para probar el motor.

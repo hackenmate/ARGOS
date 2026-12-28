@@ -24,3 +24,23 @@
 @media(max-width:950px){.a7grid{grid-template-columns:100%}nav button span{display:none}}
 @media(max-width:600px){nav{width:97%;gap:1px}nav button,#win{padding:6px!important}#atlasPanel{margin-top:18px}.a7grid>*{padding:12px}#atlasPanel input{font-size:13px}#world7{width:100%}#world7 button{flex:1}}
 @media(max-width:375px){nav{overflow-x:auto}}
+#atlasPanel [hidden]{display:none!important}
+#mode8,#scope8,#legend8,#rank8,#proof8{display:flex;align-items:center;gap:7px}
+#mode8{margin-bottom:15px}
+#heat8{cursor:crosshair;display:block;width:100%;max-width:100%;margin:auto;outline:1px solid #435563}
+#legend8{margin:12px 0;font-size:12px}
+#legend8 i{width:32%;height:7px;background:linear-gradient(90deg,#176085,#28cab8,#fed35e,#ff563b)}
+#rank8{overflow:auto;padding:5px 2px 10px}
+#rank8 button{flex:none;font:13px monospace;height:auto;text-align:left}
+#proof8 figure{margin:0;flex:1;min-width:0;text-align:center}
+#proof8 canvas{width:100%;border-radius:7px}
+#atlasPanel #review8{color:#091920;background:var(--mint)}
+#queue8,#state8{color:var(--mint)}
+@media(max-width:540px){#atlasPanel :is(#mode8,#scope8) button{font-size:12px;padding:4px 8px;flex:1}#heat8{touch-action:manipulation}}
+#proof8{flex-wrap:wrap}
+#proof8 figure{flex:1 1 45%;font-size:12px}
+#atlasPanel #review8{color:#08171a}
+#grid8 aside button{width:100%}
+#grid8 aside{align-self:start}
+#heat8{max-width:520px}
+#grid8:has(#global8.chosen) #heat8{max-width:100%}

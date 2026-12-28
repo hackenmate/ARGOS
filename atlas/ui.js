@@ -45,7 +45,7 @@ function select(i){
  $('reset7').textContent='Volver a '+s[1]
  texture=new Image();texture.onload=draw;texture.onerror=()=>$('credit7').textContent='No se pudo cargar el mapa.'
  texture.src='atlas/'+s[0]+'.jpg'
- locate(s[2],s[3])
+ locate(s[2],s[3]);survey.change(i)
 }
 function locate(a,b){
  lat=cy=+a.toFixed(5);lon=cx=+wrap(b).toFixed(5)
@@ -99,6 +99,7 @@ async function compare(){
 }
 review.onclick=()=>window.dispatchEvent(new CustomEvent('atlasCompare',{detail:pair}))
 $('atlasTab').onclick=()=>go(-6)
+const survey=window.createSurvey(sites,()=>id,(a,b)=>{z=4;locate(a,b)})
 new ResizeObserver(draw).observe(map)
 window.addEventListener('atlas',()=>s?draw():select(0))
 if(location.hash==='#atlas')select(0)

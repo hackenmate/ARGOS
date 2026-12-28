@@ -67,10 +67,20 @@
 </section>
 <dialog id="box6"><div id="inside6"><div class="labTop"><h2 id="dialogTitle"></h2><button id="close6" aria-label="Cerrar">✕</button></div><div id="body6"></div></div></dialog>
 <link rel=stylesheet href="atlas/style.css"><section id=atlasPanel hidden>
-<div class=a7row><div><small>ARGOS　 /　 07</small><h1>Atlas planetario</h1></div><div id=world7><button>Tierra</button><button>Marte</button><button>Luna</button></div></div>
-<div class=a7grid><div><form id=find7><label>Latitud °<input required type=number step=any min=-90 max=90 id=lat7></label><label>Longitud ° E<input required type=number step=any min=-180 max=360 id=lon7></label><button>Localizar</button></form>
+<div class=a7row><div><small>ARGOS　 /　 08</small><h1>Atlas planetario</h1></div><div id=world7><button>Tierra</button><button>Marte</button><button>Luna</button></div></div>
+<div id=mode8><button class=chosen id=manual8>Punto individual</button><button id=auto8>Exploración autónoma</button></div>
+<div id=grid8 hidden>
+<div class=a7grid><div>
+<div id=scope8><button id=global8>Planeta completo</button><button id=local8>Sitio histórico</button></div>
+<p id=info8></p><canvas id=heat8 aria-label="Mapa de calor de la cuadrícula"></canvas>
+<div id=legend8>Menor <i></i> Mayor　 ▧ Datos insuficientes</div>
+<p id=state8 role=status></p><div id=rank8></div></div>
+<aside><small>INSPECCIÓN DE CELDA</small><h2 id=title8></h2><div id=proof8></div><p id=detail8></p>
+<button id=review8>Revisar en laboratorio →</button><button id=point8>Localizar en el atlas</button>
+<p id=note8></p><p id=queue8></p><button id=retry8 hidden>Reintentar barrido</button></aside></div>
+</div><div class=a7grid id=single8><div><form id=find7><label>Latitud °<input required type=number step=any min=-90 max=90 id=lat7></label><label>Longitud ° E<input required type=number step=any min=-180 max=360 id=lon7></label><button>Localizar</button></form>
 <div id=viewport7><canvas id=map7 aria-label="Mapa interactivo"></canvas><div><button id=more7 aria-label="Acercar">+</button><button id=less7 aria-label="Alejar">−</button></div></div>
 <p id=credit7></p>Arrastra para explorar o pulsa un punto para consultar su cobertura. Longitud oeste negativa.</div>
 <aside><small>COMPARACIÓN TEMPORAL</small><h2 id=site7></h2><div id=dates7><input aria-label="Fecha inicial" type=date id=start7><input aria-label="Fecha final" type=date id=end7></div>
 <div id=views7></div><p role=status id=status7></p><button id=review7 disabled>Revisar en laboratorio →</button><button id=reset7></button>
-<p>Las nubes, las sombras y los desplazamientos de cámara pueden producir falsas alertas.</p><a id=source7 target=_blank rel=noopener></a></aside></div></section><footer><span>ARGOS　/　Archivo espacial · Fase 7</span><div><a href="https://images.nasa.gov/" target=_blank>NASA</a><a href="https://esawebb.org/images/" target=_blank>ESA/Webb</a><a href="https://github.com/hackenmate/ARGOS" target=_blank>GitHub ↗</a></div></footer><script src="app.js"></script><script src="scan.js"></script><script src="ai/ui.js"></script><script src="lab/ui.js"></script><script src="atlas/ui.js"></script></html>
+<p>Las nubes, las sombras y los desplazamientos de cámara pueden producir falsas alertas.</p><a id=source7 target=_blank rel=noopener></a></aside></div></section><footer><span>ARGOS　/　Archivo espacial · Fase 8</span><div><a href="https://images.nasa.gov/" target=_blank>NASA</a><a href="https://esawebb.org/images/" target=_blank>ESA/Webb</a><a href="https://github.com/hackenmate/ARGOS" target=_blank>GitHub ↗</a></div></footer><script src="app.js"></script><script src="scan.js"></script><script src="ai/ui.js"></script><script src="lab/ui.js"></script><script src="atlas/survey.js"></script><script src="atlas/ui.js"></script></html>
