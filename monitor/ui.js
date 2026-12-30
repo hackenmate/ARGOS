@@ -10,6 +10,18 @@ function select(i){
  $('scene9').hidden=!s.items.length
  if(!s.items.length)return
  $('name9').textContent=s.name
+ $('label10').textContent=s.catalog?'FICHA DE IMAGEN':'ÚLTIMO PAR PROCESADO'
+ $('guide10').hidden=$('lab9').hidden=$('show9').parentElement.hidden=!!s.catalog
+ const alerts=$('alerts10')
+ alerts.replaceChildren()
+ alerts.hidden=!!s.catalog
+ const signals=s.alerts||[]
+ if(!s.catalog){
+  const hint=el('p')
+  hint.textContent=s.items.length<6?'Se necesitan seis capturas para evaluar persistencia.':signals.length?'Celdas destacadas en tres pares distintos. Pulsa una para ver las seis capturas.':'Sin persistencia en los tres últimos pares.'
+  alerts.append(hint)
+ }
+
  $('value9').textContent=r?r.percent+' % de píxeles con cambios':'Falta otra observación'
  $('pair9').textContent=r?s.items.slice(0,2).reverse().map(v=>date(v.date)).join(' → '):'Esperando una segunda captura.'
  $('lab9').disabled=!r
@@ -31,7 +43,14 @@ function select(i){
   const v=s.items[j]
   $('photo9').src=root+v.file
   $('original9').href=v.source
-  $('stamp9').textContent=date(v.date)
+  $('stamp9').textContent=(s.key==='moon'?'Publicación · ':'')+date(v.date)+(v.credit?' · '+v.credit:'')
+  $('zip10').hidden=!v.archive
+  if(v.archive)$('zip10').href='https://github.com/hackenmate/ARGOS/releases/download/'+v.archive
+  if(s.catalog){
+   $('value9').textContent=v.title
+   $('pair9').textContent='Encuadres distintos. Esta serie queda fuera de las alertas temporales.'
+  }
+
   ;[...strip.children].forEach((b,k)=>b.classList.toggle('on9',k===j))
   $('show9').disabled=!r||j>1
   mask.hidden=$('show9').disabled||!$('show9').checked
@@ -44,6 +63,27 @@ function select(i){
  })
  $('show9').onchange=()=>mask.hidden=!$('show9').checked
  show(0)
+ for(const hit of signals){
+  const b=el('button'),cell=String.fromCharCode(65+hit.row)+(hit.col+1)
+  b.textContent=cell+' · '+hit.scores.map(n=>Math.round(n)+'%').join(' / ')
+  b.onclick=()=>{
+   show(0)
+   let box=alerts.querySelector('section')
+   if(!box){box=el('section');alerts.append(box)}
+   box.replaceChildren()
+   const note=el('p')
+   note.textContent=cell+' · Del par más reciente al más antiguo. Selecciona un recorte para ver su fuente.'
+   box.append(note)
+   s.items.slice(0,6).forEach((item,k)=>{
+    const btn=el('button'),im=new Image(),c=el('canvas')
+    btn.title=date(item.date);btn.setAttribute('aria-label',btn.title)
+    c.width=c.height=96;btn.append(c);box.append(btn)
+    im.onload=()=>{let w=im.width/16,h=im.height/r.grid.length;c.getContext('2d').drawImage(im,hit.col*w,hit.row*h,w,h,0,0,96,96)}
+    im.src=root+item.file;btn.onclick=()=>show(k)
+   })
+  }
+  alerts.append(b)
+ }
 }
 async function refresh(){
  const n=++request
@@ -53,11 +93,12 @@ async function refresh(){
   const json=await res.json()
   if(n!==request)return
   data=json
+  $('count10').textContent=data.series.reduce((a,s)=>a+(s.alerts?.length||0),0)+' celdas persistentes · Revisión pendiente'
   $('time9').textContent='Última ejecución · '+date(data.utc)+'　/　'+data.series.reduce((a,s)=>a+s.added,0)+' nuevas imágenes'
   $('streams9').replaceChildren()
   data.series.forEach((s,i)=>{
    const b=el('button'),p=el('span')
-   p.textContent=(s.checked?s.items.length+' capturas':'Fuente sin verificar')+(s.added?' · +'+s.added:'')
+   p.textContent=(s.checked?s.items.length+' capturas':'Fuente sin verificar')+(s.alerts?.length?' · '+s.alerts.length+' alertas':'')
    b.append(s.name,p);b.onclick=()=>select(i);$('streams9').append(b)
   })
   select(active)

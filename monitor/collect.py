@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import numpy as np
 from PIL import Image
+from planet import collect_planet
 
 OUT=Path('observations')
 NOW=datetime.now(timezone.utc)
@@ -57,6 +58,7 @@ def analyze(key,entries):
     return dict(percent=round(float(changed.sum()*100/max(1,mask.sum())),2),grid=scores.round(2).tolist(),valid=int(mask.sum()))
 
 def collect(key,old):
+    if key in ('mars','moon'): return collect_planet(key,old,fetch,OUT)
     items=[r for r in old if (OUT/r['file']).is_file()]
     seen={r['date'] for r in items}
     hashes={r['hash'] for r in items}
@@ -97,13 +99,27 @@ def collect(key,old):
     items=sorted(items,key=lambda r:r['date'],reverse=True)[:12]
     return dict(key=key,name=NAMES[key],items=items,added=added,checked=checked,result=analyze(key,items) if len(items)>1 else None)
 
+def persistence(s):
+    # Three non-overlapping pairs. Require the same cell to stand out in every pair.
+    entries=s['items'][:6]
+    if s.get('catalog') or len(entries)<6 or len({e['hash'] for e in entries})!=6 or len({e['date'] for e in entries})!=6: return []
+    grids=[np.array(analyze(s['key'],entries[i:i+2])['grid']) for i in (0,2,4)]
+    hits=np.ones_like(grids[0],dtype=bool)
+    for grid in grids:
+        good=grid[grid>=0]
+        if good.size<10:return []
+        hits &= (grid>=max(10,np.percentile(good,90))) & (grid>np.median(good)+5)
+    cells=[dict(row=int(y),col=int(x),scores=[float(g[y,x]) for g in grids]) for y,x in zip(*np.where(hits))]
+    return sorted(cells,key=lambda c:min(c['scores']),reverse=True)
+
 def main():
     OUT.mkdir(exist_ok=True)
     path=OUT/'latest.json'
     old={s['key']:s['items'] for s in json.loads(path.read_text())['series']} if path.exists() else {}
     with cf.ThreadPoolExecutor(4) as pool:
-        series=list(pool.map(lambda key:collect(key,old.get(key,[])),NAMES))
+        series=list(pool.map(lambda key:collect(key,old.get(key,[])),[*NAMES,"mars","moon"]))
     for s in series:
+        s['alerts']=persistence(s)
         print(s['name'],len(s['items']),s['added'],s['checked'],[r['date'] for r in s['items'][:2]])
         if not s['checked']: print('::warning::Fuente sin verificar '+s['key'])
     if not any(s['checked'] and s['result'] for s in series): raise RuntimeError('Sin pares verificables. Se conserva el despliegue anterior.')

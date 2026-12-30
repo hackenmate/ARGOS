@@ -6,7 +6,7 @@ on:
     - cron: '19 3,9,15,21 * * *'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -34,6 +34,10 @@ jobs:
           python -m pip install pillow numpy
           python monitor/test_collect.py
           python monitor/collect.py
+      - name: Archivar capturas y evidencias
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python monitor/archive.py
       - uses: actions/configure-pages@v5
         with:
           enablement: true

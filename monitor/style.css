@@ -24,3 +24,11 @@
 #watch9 hr{border:0;border-top:1px solid #334552;margin:24px 0}
 #mode8{flex-wrap:wrap}
 @media(max-width:820px){#streams9{grid-template-columns:1fr 1fr}#scene9{grid-template-columns:100%}#scene9>*{padding:12px}#streams9 button{padding:8px;font-size:12px}}
+#streams9{grid-template-columns:repeat(3,1fr)}
+#alerts10{border-bottom:1px solid #344250;padding-bottom:14px;margin-bottom:14px}
+#alerts10 button{font-size:12px;margin-bottom:4px;padding:6px;color:#ffc58f}
+#alerts10 section{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#alerts10 section p{grid-column:1/-1}
+#alerts10 canvas{width:100%;display:block}
+#watch9 aside{overflow-wrap:anywhere}
+@media(max-width:720px){#streams9{grid-template-columns:1fr 1fr}}
