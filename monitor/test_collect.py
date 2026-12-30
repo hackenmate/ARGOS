@@ -45,3 +45,14 @@ with tempfile.TemporaryDirectory() as folder:
     assert zipfile.ZipFile(name).read('sample')==b'argos'
     assert not archive.package(path,doc,{hashval:'old'},name)
 print('Persistencia, archivo y deduplicación correctos')
+from revisit import register,features,cv
+rng=np.random.default_rng(120)
+ref=cv.GaussianBlur(rng.integers(0,255,(600,600),np.uint8),(5,5),1)
+base=features(ref)
+test=cv.warpAffine(ref,np.float32([[1,0,15],[0,1,-9]]),(600,600))
+fit=register(ref,test,base)
+assert fit and fit[2]['medianError']<.5
+assert not register(ref,rng.integers(0,255,ref.shape,np.uint8),base)
+assert not register(ref,np.zeros_like(ref),base)
+assert not register(ref,cv.warpAffine(ref,np.float32([[1,0,210],[0,1,0]]),(600,600)),base)
+print('Registro, terreno distinto, falta de textura y cobertura insuficiente correctos')

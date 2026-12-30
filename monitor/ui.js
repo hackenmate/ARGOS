@@ -1,5 +1,6 @@
 ;(()=>{
 const root='observations/',date=d=>d.length===10?d+' UTC':new Date(d).toLocaleString('es-PE',{timeZone:'America/Lima',hour12:false})+' · Perú'
+const requested=new URLSearchParams(location.search).get('serie')
 let active=0,data,request=0
 $('open9').onclick=()=>go(-9)
 $('back9').onclick=()=>go(-6)
@@ -8,10 +9,14 @@ function select(i){
  const s=data.series[i],r=s.result
  ;[...$('streams9').children].forEach((b,j)=>b.classList.toggle('on9',i===j))
  $('scene9').hidden=!s.items.length
+ $('empty11').hidden=!!s.items.length
+ $('site11').hidden=!s.registered
+ $('pairs11').replaceChildren()
  if(!s.items.length)return
  $('name9').textContent=s.name
  $('label10').textContent=s.catalog?'FICHA DE IMAGEN':'ÚLTIMO PAR PROCESADO'
- $('guide10').hidden=$('lab9').hidden=$('show9').parentElement.hidden=!!s.catalog
+ $('guide10').hidden=s.catalog||s.registered||false
+ $('lab9').hidden=$('show9').parentElement.hidden=!!s.catalog
  const alerts=$('alerts10')
  alerts.replaceChildren()
  alerts.hidden=!!s.catalog
@@ -25,9 +30,22 @@ function select(i){
  $('value9').textContent=r?r.percent+' % de píxeles con cambios':'Falta otra observación'
  $('pair9').textContent=r?s.items.slice(0,2).reverse().map(v=>date(v.date)).join(' → '):'Esperando una segunda captura.'
  $('lab9').disabled=!r
- $('lab9').onclick=()=>window.dispatchEvent(new CustomEvent('atlasCompare',{detail:s.items.slice(0,2).reverse().map(v=>({
-  src:root+v.file,meta:{name:s.name,id:v.hash,date:v.date,source:v.source,origin:s.name,pairCode:'auto-'+s.key,...(s.key==='viirs'?{bounds:[-180,-90,180,90],crs:'EPSG:4326'}:{})}
+ const compare=offset=>window.dispatchEvent(new CustomEvent('atlasCompare',{detail:s.items.slice(offset,offset+2).reverse().map(v=>({
+  src:root+v.file,meta:{name:s.name,id:v.hash,date:v.date,source:v.source,origin:s.name,site:v.site,product:v.product,registration:v.registration,referenceProduct:v.referenceProduct,pairCode:'auto-'+s.key+'-'+s.items[0].hash,...(s.key==='viirs'?{bounds:[-180,-90,180,90],crs:'EPSG:4326'}:{})}
  }))}))
+ $('lab9').onclick=()=>compare(0)
+ if(s.registered){
+  const site=s.items[0].site
+  $('site11').textContent=site+' · '+s.items.length+' imágenes alineadas'+(s.checked?' de '+s.candidates+' candidatas':' · Última serie conservada')
+  const p=el('p')
+  p.textContent='Recortes de la misma zona con brillo normalizado. Las sombras, el polvo o un pequeño desajuste pueden producir cambios aparentes. El mapa naranja corresponde al último par.'
+  $('pairs11').append(p)
+  for(let j=2;j+1<s.items.length&&j<6;j+=2){
+   const btn=el('button')
+   btn.textContent='Par '+(1+j/2)+' · '+s.items[j+1].date.slice(0,10)+' → '+s.items[j].date.slice(0,10)
+   btn.onclick=()=>compare(j);$('pairs11').append(btn)
+  }
+ }
  const mask=$('mask9'),ctx=mask.getContext('2d')
  if(r){
   mask.width=512;mask.height=r.grid.length*32
@@ -44,6 +62,10 @@ function select(i){
   $('photo9').src=root+v.file
   $('original9').href=v.source
   $('stamp9').textContent=(s.key==='moon'?'Publicación · ':'')+date(v.date)+(v.credit?' · '+v.credit:'')
+  if(s.registered){
+   const fit=v.registration
+   $('stamp9').textContent+=' · '+v.product+' · '+(fit.reference?'Referencia de alineación':fit.inliers+' puntos coincidentes · Error mediano de '+fit.medianError.toFixed(2)+' px')
+  }
   $('zip10').hidden=!v.archive
   if(v.archive)$('zip10').href='https://github.com/hackenmate/ARGOS/releases/download/'+v.archive
   if(s.catalog){
@@ -92,6 +114,7 @@ async function refresh(){
   if(!res.ok)throw Error()
   const json=await res.json()
   if(n!==request)return
+  if(!data&&requested){const i=json.series.findIndex(s=>s.key===requested);if(i>=0)active=i}
   data=json
   $('count10').textContent=data.series.reduce((a,s)=>a+(s.alerts?.length||0),0)+' celdas persistentes · Revisión pendiente'
   $('time9').textContent='Última ejecución · '+date(data.utc)+'　/　'+data.series.reduce((a,s)=>a+s.added,0)+' nuevas imágenes'

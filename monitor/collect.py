@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from planet import collect_planet
+from revisit import revisit,SITES
 
 OUT=Path('observations')
 NOW=datetime.now(timezone.utc)
@@ -49,7 +50,8 @@ def analyze(key,entries):
     a,b=frames
     h,w=a.shape[:2]
     y,x=np.ogrid[:h,:w]
-    if key=='viirs': mask=(a.mean(2)>12)&(b.mean(2)>12)
+    if key in SITES:mask=np.ones((h,w),dtype=bool)
+    elif key=='viirs': mask=(a.mean(2)>12)&(b.mean(2)>12)
     else: mask=((y-h/2)**2+(x-w/2)**2)<(w*(.37 if key!='goes' else .46))**2
     changed=(((a-b)**2).mean(2)>40**2)&mask
     def blocks(v): return v.reshape(h//32,32,16,32).sum((1,3))
@@ -58,6 +60,7 @@ def analyze(key,entries):
     return dict(percent=round(float(changed.sum()*100/max(1,mask.sum())),2),grid=scores.round(2).tolist(),valid=int(mask.sum()))
 
 def collect(key,old):
+    if key in SITES:return revisit(key,old,OUT,analyze)
     if key in ('mars','moon'): return collect_planet(key,old,fetch,OUT)
     items=[r for r in old if (OUT/r['file']).is_file()]
     seen={r['date'] for r in items}
@@ -117,7 +120,7 @@ def main():
     path=OUT/'latest.json'
     old={s['key']:s['items'] for s in json.loads(path.read_text())['series']} if path.exists() else {}
     with cf.ThreadPoolExecutor(4) as pool:
-        series=list(pool.map(lambda key:collect(key,old.get(key,[])),[*NAMES,"mars","moon"]))
+        series=list(pool.map(lambda key:collect(key,old.get(key,[])),[*NAMES,"mars","moon",*SITES]))
     for s in series:
         s['alerts']=persistence(s)
         print(s['name'],len(s['items']),s['added'],s['checked'],[r['date'] for r in s['items'][:2]])
