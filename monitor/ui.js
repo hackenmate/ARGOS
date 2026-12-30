@@ -8,7 +8,7 @@ function select(i){
  active=i
  const s=data.series[i],r=s.result
  ;[...$('streams9').children].forEach((b,j)=>b.classList.toggle('on9',i===j))
- $('scene9').hidden=!s.items.length
+ $('morph12').hidden=$('scene9').hidden=!s.items.length
  $('empty11').hidden=!!s.items.length
  $('site11').hidden=!s.registered
  $('pairs11').replaceChildren()
@@ -57,7 +57,8 @@ function select(i){
  }
  const strip=$('strip9')
  strip.replaceChildren()
- function show(j){
+ function show(j,keep=false){
+  if(!keep)clearFocus()
   const v=s.items[j]
   $('photo9').src=root+v.file
   $('original9').href=v.source
@@ -84,7 +85,63 @@ function select(i){
   b.onclick=()=>show(j);strip.append(b)
  })
  $('show9').onchange=()=>mask.hidden=!$('show9').checked
- show(0)
+ function clearFocus(){
+  $('box12').hidden=$('focus12').hidden=true
+  $('strip12').querySelector('.on9')?.classList.remove('on9')
+ }
+ function renderShapes(){
+  clearFocus()
+  const band=$('strip12'),kind=$('kind12').value
+  band.replaceChildren()
+  const names={natural:'Textura natural',geometry:'Patrón geométrico',face:'Pareidolia facial',artificial:'Posible objeto artificial'}
+  let total=0
+  const hits=[]
+  s.items.forEach((v,j)=>{
+   for(const hit of v.morphology?.items||[]){
+    if(kind&&hit.kind!==kind)continue
+    total++
+    if(hit.shadow&&$('shade12').checked||hit.relief&&$('slope12').checked)continue
+    hits.push({hit,j,v})
+   }
+  })
+  hits.sort((a,b)=>b.hit.rank-a.hit.rank||b.hit.support-a.hit.support)
+  $('summary12').textContent=s.items.length+' imágenes · '+hits.length+(hits.length===1?' región visible':' regiones visibles')+' · '+(total-hits.length)+(total-hits.length===1?' filtrada':' filtradas')+(!hits.length?' · Sin coincidencias con estos criterios':'')
+  for(const {hit,j,v} of hits){
+   const {width:w,height:h}=v.morphology,[x,y,p,q]=hit.box
+   const button=el('button'),preview=el('div'),src=root+v.file
+   preview.style.width=Math.min(245,Math.round(92*p/q))+"px";preview.style.height=Math.min(92,245*q/p)+'px';preview.style.marginInline="auto";preview.style.minWidth="0";button.style.minWidth="145px"
+   preview.style.backgroundImage='url("'+src+'")'
+   preview.style.backgroundSize=(100*w/p)+'% '+(100*h/q)+'%'
+   preview.style.backgroundPosition=(100*x/Math.max(1,w-p))+'% '+(100*y/Math.max(1,h-q))+'%'
+   button.title=date(v.date)
+   button.append(preview,document.createTextNode(names[hit.kind]))
+   button.onclick=()=>{
+    clearFocus();show(j,true)
+    button.classList.add('on9')
+    $('box12').hidden=$('focus12').hidden=false
+    Object.assign($('box12').style,{left:x/w*100+'%',top:y/h*100+'%',width:p/w*100+'%',height:q/h*100+'%'})
+    $('type12').textContent=names[hit.kind]+' · '+date(v.date)
+    $('reason12').textContent=[hit.reason,hit.shadow?'Posible sombra':'',hit.relief?'Pendiente aparente':'',hit.compared?'Recorte similar en '+hit.support+' de '+hit.compared+' tomas adicionales':'',hit.kind==='artificial'?'Origen sin confirmar':''].filter(Boolean).join(' · ')
+    $('send12').onclick=async()=>{
+     const im=new Image();im.src=src
+     try{
+      await im.decode()
+      const c=el('canvas');c.width=Math.max(64,p*2);c.height=Math.max(64,q*2)
+      c.getContext('2d').drawImage(im,x*im.width/w,y*im.height/h,p*im.width/w,q*im.height/h,0,0,c.width,c.height)
+      window.dispatchEvent(new CustomEvent('region12',{detail:{src:c.toDataURL(),meta:{id:v.hash,source:v.source,date:v.date,name:names[hit.kind],origin:s.name,site:v.site,candidate:{...hit,width:w,height:h}}}}))
+     }catch{$('reason12').textContent='No se pudo leer la captura. Actualiza la vista.'}
+    }
+   }
+   band.append(button)
+  }
+ }
+ for(const id of ['kind12','shade12','slope12'])$(id).onchange=renderShapes
+ $('toggle12').onclick=()=>{
+  const hide=$('tools12').hidden=!$('tools12').hidden
+  $('toggle12').textContent=hide?'Mostrar análisis':'Ocultar análisis'
+  $('toggle12').setAttribute('aria-expanded',String(!hide));clearFocus()
+ }
+ show(0);renderShapes()
  for(const hit of signals){
   const b=el('button'),cell=String.fromCharCode(65+hit.row)+(hit.col+1)
   b.textContent=cell+' · '+hit.scores.map(n=>Math.round(n)+'%').join(' / ')

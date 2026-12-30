@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from planet import collect_planet
+from morphology import process
 from revisit import revisit,SITES
 
 OUT=Path('observations')
@@ -126,6 +127,7 @@ def main():
         print(s['name'],len(s['items']),s['added'],s['checked'],[r['date'] for r in s['items'][:2]])
         if not s['checked']: print('::warning::Fuente sin verificar '+s['key'])
     if not any(s['checked'] and s['result'] for s in series): raise RuntimeError('Sin pares verificables. Se conserva el despliegue anterior.')
+    process(series,OUT)
     payload=dict(utc=NOW.isoformat(),run=os.environ.get('GITHUB_RUN_ID','local'),series=series)
     path.with_suffix('.tmp').write_text(json.dumps(payload,ensure_ascii=False))
     path.with_suffix('.tmp').replace(path)

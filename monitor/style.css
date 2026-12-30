@@ -34,3 +34,17 @@
 @media(max-width:720px){#streams9{grid-template-columns:1fr 1fr}}
 #site11,#empty11{color:#c4f4e7;border-left:2px solid var(--mint);padding:8px 12px;margin:0 0 12px;background:#162a31}
 #pairs11 button{font-size:12px;margin-bottom:6px;width:100%}
+#morph12{margin:18px 0;padding:18px;background:#101923;border:1px solid #2d4051;border-radius:16px}
+#options12,#strip12,#focus12{display:flex;align-items:center;gap:12px}
+#options12,#focus12{flex-wrap:wrap}
+#options12 select{font:inherit;color:white;background:#172533;border:1px solid #405063;padding:8px;border-radius:8px;max-width:100%}
+#strip12{overflow:auto;align-items:stretch}
+#strip12 button{flex:none;padding:6px 6px 10px;font-size:12px}
+#strip12 button div{height:92px;min-width:136px;margin-bottom:7px;border-radius:5px;background-repeat:no-repeat}
+#focus12{justify-content:space-between;margin-top:14px}
+#focus12 strong,#summary12{color:var(--mint)}
+#focus12 p{margin:4px 0}
+#box12{position:absolute;outline:2px solid #70ffe1;box-shadow:0 0 0 100vmax #03081161;pointer-events:none}
+#image9{overflow:hidden}
+#morph12 details{margin-top:14px;font-size:13px}
+#morph12 summary{cursor:pointer}

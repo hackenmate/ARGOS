@@ -39,11 +39,11 @@ async function catalog(i){
  }
 }
 function defaultBox(){return {x:Math.floor(A.w*.30),y:Math.floor(A.h*.28),w:Math.floor(A.w*.31),h:Math.floor(A.h*.35)}}
-async function load(slot,promise){
+async function load(slot,promise,initialMode="time"){
  const id=++ticket;loading=true;msg.textContent='Cargando evidencia…';$('record6').disabled=true
  try{
   const v=await promise;if(id!==ticket)return
-  if(slot==='both'){[A,B]=v;mode='time'}
+  if(slot==='both'){[A,B]=v;mode=initialMode}
   else if(slot===0){A=v}else B=v
   confirmed=false
  if(slot!==1)box=defaultBox()
@@ -72,6 +72,11 @@ async function inspectAsset(promise,hit,i){
  }catch(e){if(ticket===id){loading=false;msg.textContent=e.message}}
 }
 $('send6').onclick=()=>{const i=ids[at];closeView();inspectAsset(catalog(i),null,i)}
+window.addEventListener('region12',({detail})=>{
+ const a=asset(detail.meta,detail.src)
+ load('both',Promise.all([a,B||aral('2025-08-23')]),'seg')
+ go(-5)
+})
 window.addEventListener('studyHit',({detail:{h,src}})=>{
  let a=cat[h.i]
  inspectAsset(asset({name:a[1],id:a[0],date:a[2],source:a[5],origin:'Barrido · '+h.t+(h.time>=0?' · '+h.time+' s':''),candidate:{type:h.t,time:h.time,score:h.score,label:h.label||'',x:h.x,y:h.y,side:h.s,width:h.w,height:h.h}},src),h,h.i)
