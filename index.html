@@ -67,8 +67,8 @@
 </section>
 <dialog id="box6"><div id="inside6"><div class="labTop"><h2 id="dialogTitle"></h2><button id="close6" aria-label="Cerrar">✕</button></div><div id="body6"></div></div></dialog>
 <link rel=stylesheet href="atlas/style.css"><section id=atlasPanel hidden>
-<div class=a7row><div><small>ARGOS　 /　 12</small><h1>Atlas planetario</h1></div><div id=world7><button>Tierra</button><button>Marte</button><button>Luna</button></div></div>
-<div id=mode8><button id=open9>Observatorio</button><button class=chosen id=manual8>Punto individual</button><button id=auto8>Exploración autónoma</button></div>
+<div class=a7row><div><small>ARGOS　 /　 13</small><h1>Atlas planetario</h1></div><div id=world7><button>Tierra</button><button>Marte</button><button>Luna</button></div></div>
+<div id=mode8><button id=goto13>Terreno 3D</button><button id=open9>Observatorio</button><button class=chosen id=manual8>Punto individual</button><button id=auto8>Exploración autónoma</button></div>
 <div id=grid8 hidden>
 <div class=a7grid><div>
 <div id=scope8><button id=global8>Planeta completo</button><button id=local8>Sitio histórico</button></div>
@@ -84,8 +84,8 @@
 <aside><small>COMPARACIÓN TEMPORAL</small><h2 id=site7></h2><div id=dates7><input aria-label="Fecha inicial" type=date id=start7><input aria-label="Fecha final" type=date id=end7></div>
 <div id=views7></div><p role=status id=status7></p><button id=review7 disabled>Revisar en laboratorio →</button><button id=reset7></button>
 <p>Las nubes, las sombras y los desplazamientos de cámara pueden producir falsas alertas.</p><a id=source7 target=_blank rel=noopener></a></aside></div></section><link rel=stylesheet href="style.css"><section hidden id=watch9>
-<div class=bar9><button id=back9>← Atlas</button><a href="https://github.com/hackenmate/ARGOS/actions/workflows/pages.yml" target=_blank rel=noopener>GitHub Actions ↗</a></div>
-<small>ARGOS　 /　 12</small><h1>Observatorio</h1>
+<div class=bar9><button id=back9>← Atlas</button><button id=watch13>Relieve 3D</button><a href="https://github.com/hackenmate/ARGOS/actions/workflows/pages.yml" target=_blank rel=noopener>GitHub Actions ↗</a></div>
+<small>ARGOS　 /　 13</small><h1>Observatorio</h1>
 <div class=bar9><span id=time9 role=status>Cargando observaciones…</span><button id=refresh9>Actualizar vista</button></div>
 <div class=bar9><a href="https://github.com/hackenmate/ARGOS/releases" target=_blank rel=noopener>Archivo científico mensual ↗</a><span id=count10></span></div><div id=streams9></div>
 <div id=empty11 hidden role=status>Sin tomas compatibles para esta estación. La próxima ejecución repetirá la búsqueda.</div><section id=morph12 hidden>
@@ -104,4 +104,33 @@
 <button id=lab9>Comparar en laboratorio →</button>
 <div id=pairs11></div><p id=guide10>El color naranja señala las celdas con mayor proporción de cambios. La rotación, las nubes y la iluminación pueden explicar las diferencias. El laboratorio suaviza y compara el cuadro completo. Aquí se excluyen los bordes del disco o el fondo oscuro.</p>
 <hr><small>CAPTURA SELECCIONADA</small><p id=stamp9></p><a id=original9 target=_blank rel=noopener>Abrir fuente original ↗</a>
-<p><a id=zip10 hidden>Descargar lote ZIP ↓</a></p><p>Recopilación programada cada 6 horas. La vista muestra hasta 12 capturas por serie. Los lotes se guardan en GitHub Releases. Las fechas de los productos diarios se muestran en UTC.</p></aside></div></section><footer><span>ARGOS　/　Archivo espacial · Fase 12</span><div><a href="https://images.nasa.gov/" target=_blank>NASA</a><a href="https://esawebb.org/images/" target=_blank>ESA/Webb</a><a href="https://github.com/hackenmate/ARGOS" target=_blank>GitHub ↗</a></div></footer><script src="app.js"></script><script src="scan.js"></script><script src="ai/ui.js"></script><script src="lab/ui.js"></script><script src="atlas/survey.js"></script><script src="atlas/ui.js"></script><script src="ui.js"></script></html>
+<p><a id=zip10 hidden>Descargar lote ZIP ↓</a></p><p>Recopilación programada cada 6 horas. La vista muestra hasta 12 capturas por serie. Los lotes se guardan en GitHub Releases. Las fechas de los productos diarios se muestran en UTC.</p></aside></div></section><link rel=stylesheet href="terrain/style.css">
+<section id=terrain13 hidden>
+<div class=bar13><button id=exit13>← Atlas</button><small>ARGOS　 /　 13</small></div>
+<div class=bar13><h1>Relieve y luz solar</h1><div id=bodies13><button data-id=moon>Luna</button><button data-id=mars>Marte</button><button data-id=earth>Tierra</button></div></div>
+<div class=layout13><div class=panel13>
+<div class=bar13><h2 id=title13></h2><button id=reset13>Restablecer vista</button></div>
+<div id=surface13><canvas id=mesh13 width=920 height=600 tabindex=0 aria-label="Terreno 3D. Usa las flechas para girar e inclinar."></canvas><output id=point13></output></div>
+<div class=bar13><span id=scale13></span><span>Arrastra para girar · Pulsa para medir</span></div>
+</div><aside class=panel13>
+<small>SIMULACIÓN SOLAR</small>
+<label>Azimut <output id=azOut></output><input id=az13 type=range min=0 max=360 step=0.01></label>
+<label>Altura del Sol <output id=elOut></output><input id=el13 type=range min=1 max=90 step=0.01></label>
+<label>Escala vertical <output id=boostOut></output><input id=boost13 type=range min=1 max=16 step=.5></label>
+<label>Zoom <output id=zoomOut></output><input id=zoom13 type=range min=.65 max=3 step=.05></label>
+<button id=sun13>Restaurar Sol de la toma</button>
+<p id=lighting13 role=status></p>
+<p id=shade13></p>
+<small>ALTITUD DEL MODELO</small><p id=range13></p>
+</aside></div>
+<div class=panel13 id=compare13 hidden>
+<div class=bar13><h2>Contraste con la fotografía orbital</h2><label><input type=checkbox id=filter13 checked> Apartar zonas explicables por el relieve</label></div>
+<dialog id=zoomPair13><div class=bar13><strong id=pairName13></strong><button id=close13>Cerrar</button></div><div class=dual13><div>Foto orbital<canvas width=48 height=48 id=photoCrop13></canvas></div><div>Luz simulada<canvas width=48 height=48 id=lightCrop13></canvas></div></div><p>El recuadro señala la celda analizada. La ampliación conserva los píxeles de la cuadrícula original.</p></dialog><div id=review13><div><small>FOTOGRAFÍA</small><canvas id=real13 width=256 height=256></canvas></div>
+<div><small>LUZ SIMULADA</small><canvas id=sim13 width=256 height=256></canvas></div>
+<div><h2 id=total13></h2><p id=details13></p><select id=list13 aria-label="Celda en revisión"></select><p id=cell13></p><button id=study13>Ampliar zona seleccionada</button><p>Pulsa cualquiera de los mapas para inspeccionar la cuadrícula. El norte está arriba.</p></div></div>
+</div>
+<details class=panel13><summary>Fuentes, método y límites</summary><p id=credits13></p><div id=links13></div>
+<p>El modelo calcula la luz directa sobre las pendientes y rastrea obstáculos hacia el Sol. La escala vertical solo cambia la vista 3D. Los colores representan altura e iluminación. El cálculo no incluye obstáculos fuera del recorte, luz dispersa, atmósfera ni composición del suelo.</p>
+<p>La revisión separa las celdas de 16 × 16 píxeles con contraste oscuro. Para apartar una se exige variación suficiente en la simulación, correlación local de al menos 0,65 y coincidencia en al menos el 65 % de los píxeles oscuros. Es una hipótesis revisable. No se eliminan las imágenes ni las alertas del observatorio.</p>
+</details></section>
+<footer><span>ARGOS　/　Archivo espacial · Fase 13</span><div><a href="https://images.nasa.gov/" target=_blank>NASA</a><a href="https://esawebb.org/images/" target=_blank>ESA/Webb</a><a href="https://github.com/hackenmate/ARGOS" target=_blank>GitHub ↗</a></div></footer><script src="app.js"></script><script src="scan.js"></script><script src="ai/ui.js"></script><script src="lab/ui.js"></script><script src="atlas/survey.js"></script><script src="atlas/ui.js"></script><script src="ui.js"></script><script src="terrain/solar.js"></script><script src="terrain/render.js"></script><script src="terrain/ui.js"></script></html>

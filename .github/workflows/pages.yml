@@ -34,6 +34,7 @@ jobs:
           python -m pip install pillow numpy opencv-python-headless
           python monitor/test_collect.py
           python monitor/test_morphology.py
+          node terrain/tests.cjs
           python monitor/collect.py
       - name: Archivar capturas y evidencias
         env:
@@ -42,7 +43,7 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
-      - run: mkdir public && cp -R index.html app.js scan.css scan.js engine.js ai lab atlas data observations monitor/ui.js monitor/style.css simulador.html public/
+      - run: mkdir public && cp -R index.html app.js scan.css scan.js engine.js ai lab atlas terrain data observations monitor/ui.js monitor/style.css simulador.html public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

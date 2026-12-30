@@ -134,3 +134,15 @@ GitHub Actions ejecuta monitor/morphology.py sobre todas las series de la ventan
 
 Los filtros aproximan zonas oscuras y pendientes de luminancia de baja frecuencia. No reconstruyen elevaciones ni calculan iluminación solar. Pueden ocultar objetos reales. En revisitas se cuenta cuántos recortes de la misma posición superan 0,65 de correlación normalizada. Esto mide similitud, no detecciones repetidas de la clase. El informe observations/latest.json incluye las propuestas y los lotes nuevos las guardan en manifest.json. Los archivos publicados antes de la fase 12 no se modifican.
 Pruebas con fondos uniformes, formas, manchas, pendientes y franjas en python monitor/test_morphology.py.
+
+### Fase 13 · Relieve y luz solar
+
+Abre `?terreno=moon#relieve`, `?terreno=mars#relieve` o `?terreno=earth#relieve`. Acceso también desde Atlas y Observatorio. Los cálculos se ejecutan localmente en un Worker. La vista 3D utiliza 130 050 triángulos, proyección ortográfica, contraste realzado y profundidad por píxel. La escala vertical y la cámara no alteran las sombras calculadas.
+
+Cada JSON de terrain incluye URLs de las fuentes y metadatos de la ventana (columna, fila, ancho, alto). Para regenerar, leer la ventana del DEM, promediar bloques de 2×2 y redondear (altura en metros menos base) / unit al entero uint16 little-endian más cercano, en orden de filas y Base64. Las fotos orbitales en gris se promedian sobre las mismas celdas y se guardan como uint8 Base64. No hay huecos en las ventanas. Los ángulos centrales proceden de las consultas Horizons enlazadas, con tiempos UTC aproximados al centro de cada adquisición.
+
+- Luna · LRO NAC CHANGE3, NASA/GSFC/ASU, DTM y ortofoto M1144922100 de 5 m, malla de 10 m.
+- Marte · Mars Express HRSC H4235_0001 DA4 (50 m) y ND4 (12,5 m), ESA/DLR/FU Berlin, malla de 100 m. Región de Gale, sin correspondencia píxel a píxel con cámaras de Curiosity.
+- Arequipa · Misti, modelo de superficie Copernicus GLO-30. Contains modified Copernicus DEM data (2021), © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved. Solo simulación.
+
+La iluminación usa normales de diferencias centrales y visibilidad por marcha de rayos con interpolación bilineal. El Sol se aproxima como fuente puntual y el terreno como plano local. El filtro solo se habilita con los ángulos de referencia. Se revisan celdas de 16×16 con desviación de brillo ≥5 y al menos ocho píxeles oscuros (por debajo de la media menos el máximo entre 6 y una desviación). Se pueden apartar si la variación simulada es ≥0,025, la correlación es ≥0,65 y al menos el 65 % de esos puntos cae por debajo de la media simulada menos 0,65 desviaciones. Es una clasificación de contraste de relieve, no un inventario de objetos. El efecto de sombras proyectadas se comunica aparte. Ejecuta `node terrain/tests.cjs`.

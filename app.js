@@ -8,12 +8,13 @@ const grid=$('grid'),q=$('query'),view=$('view'),stage=$('stage'),get=async f=>{
 let cat,cache={},ids=[],folder=-1,at=0,end=0,media,scale=1,x=0,y=0,fav=new Set(),points=new Map(),dist=0,swipe
 try{fav=new Set(JSON.parse(localStorage.argos2||'[]'))}catch{}
 const ready=Promise.all([get('catalog'),get('cache').catch(()=>({}))]).then(([c,m])=>{cat=c;Object.assign(cache,m);return true}).catch(()=>false)
-function go(f){let h='#'+(f===-9?'observatorio':f===-6?'atlas':f===-5?'laboratorio':f===-4?'ia':f<0?f===-2?'favoritos':'inicio':'carpeta-'+f);if(location.hash!==h)history.pushState(null,'',h);$('sort').value='';route()}
+function go(f){let h='#'+(f===-13?'relieve':f===-9?'observatorio':f===-6?'atlas':f===-5?'laboratorio':f===-4?'ia':f<0?f===-2?'favoritos':'inicio':'carpeta-'+f);if(location.hash!==h)history.pushState(null,'',h);$('sort').value='';route()}
 function route(){if(view.open)closeView();
  const ai=location.hash==='#ia';$('brain').hidden=!ai;$('aiTab').classList.toggle('active',ai);const scan=location.hash==='#barrido';$('lab').hidden=!scan;document.querySelector('main').hidden=scan;$('scanLink').classList.toggle('active',scan)
  let lab6=location.hash==='#laboratorio';$('lab6').hidden=!lab6;$('tab6').classList.toggle('active',lab6)
+ const relief=location.hash==="#relieve";$("terrain13").hidden=!relief
  const watch=location.hash==='#observatorio';$('watch9').hidden=!watch
- const atlasOpen=location.hash==='#atlas';$('atlasPanel').hidden=!atlasOpen;$('atlasTab').classList.toggle('active',atlasOpen);if(atlasOpen||watch){folder=watch?-9:-6;document.querySelector('main').hidden=true;$('home').classList.remove('active');$('favs').classList.remove('active');scrollTo(0,0);window.dispatchEvent(new Event(watch?'observatorio':'atlas'));return}
+ const atlasOpen=location.hash==='#atlas';$('atlasPanel').hidden=!atlasOpen;$('atlasTab').classList.toggle('active',atlasOpen);if(atlasOpen||watch||relief){folder=relief?-13:watch?-9:-6;document.querySelector('main').hidden=true;$('home').classList.remove('active');$('favs').classList.remove('active');scrollTo(0,0);window.dispatchEvent(new Event(relief?'relieve':watch?'observatorio':'atlas'));return}
  if(lab6){folder=-5;document.querySelector('main').hidden=true;$('home').classList.remove('active');$('favs').classList.remove('active');scrollTo(0,0);window.dispatchEvent(new Event('laboratorio'));return}
  if(ai){folder=-4;document.querySelector('main').hidden=true;$('home').classList.remove('active');$('favs').classList.remove('active');scrollTo(0,0);window.dispatchEvent(new Event('openAIpanel'));return}
  if(scan){folder=-3;$('home').classList.remove('active');$('favs').classList.remove('active');scrollTo(0,0);return}

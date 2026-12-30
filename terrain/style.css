@@ -1,0 +1,28 @@
+#terrain13{width:min(1200px,94%);margin:22px auto 48px;color:#b4c7d4;font:14px/1.55 system-ui}
+#terrain13 [hidden]{display:none!important}
+#terrain13 h1,#terrain13 h2{margin:0;color:white;letter-spacing:-.04em;line-height:1.15}
+#terrain13 h1{font-size:clamp(30px,4vw,48px)}
+#terrain13 small,#terrain13 a,#terrain13 output{color:var(--mint)}
+#terrain13 small{font:12px monospace;letter-spacing:2px}
+#terrain13 a{margin-right:15px}
+.bar13{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 16px}
+#terrain13 :is(button,select){border:1px solid #334655;border-radius:10px;color:#e6eef7;background:#192839;padding:10px;font:600 14px system-ui;max-width:100%}
+#terrain13 button.on,#terrain13 #sun13{background:var(--mint);color:#071823}
+#terrain13 button:disabled{opacity:.45}
+.layout13,#review13{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px}
+.panel13{background:#101923;border:1px solid #243849;border-radius:16px;padding:18px;min-width:0;margin-top:14px}
+#surface13{position:relative;background:radial-gradient(ellipse at 50% 70%,#21354a,#050c15 75%);overflow:hidden;border-radius:10px}
+#mesh13{cursor:grab;touch-action:none;display:block;width:100%}
+#mesh13:active{cursor:grabbing}
+#point13{position:absolute;top:10px;left:10px;background:#061320da;padding:6px 10px;border-radius:7px;pointer-events:none}
+#terrain13 aside label{display:block;margin:15px 0}
+#terrain13 aside output{float:right}
+#terrain13 input[type=range]{display:block;width:100%;margin-top:10px;accent-color:var(--mint)}
+#review13{grid-template-columns:1fr 1fr 1fr}
+#review13 canvas{width:100%;display:block;cursor:crosshair;border-radius:8px;margin-top:9px}
+#terrain13 summary{cursor:pointer}
+@media(max-width:850px){.layout13{grid-template-columns:100%;gap:0}#review13{grid-template-columns:1fr 1fr;gap:8px}#review13>div:last-child{grid-column:1/-1}.panel13{padding:12px}#point13{font-size:11px}}
+#zoomPair13{width:min(760px,92vw);max-width:94vw;background:#101923;color:white;padding:18px;border:1px solid #405267;border-radius:16px;margin:auto}
+#zoomPair13::backdrop{background:#000a}
+.dual13{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dual13 canvas{display:block;width:100%;image-rendering:pixelated;margin-top:8px}
